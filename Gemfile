@@ -19,11 +19,11 @@ gem "resque", "~> 2.7.0"
 gem "resque-pool", "~> 0.7.1"
 
 # Assets
-gem "propshaft", github: "rails/propshaft"
-gem "importmap-rails", github: "rails/importmap-rails"
+gem "propshaft", github: "rails/propshaft", branch: "main"
+gem "importmap-rails", github: "rails/importmap-rails", branch: "main"
 
 # Hotwire
-gem "turbo-rails", github: "hotwired/turbo-rails"
+gem "turbo-rails", github: "hotwired/turbo-rails", branch: "main"
 gem "stimulus-rails"
 
 # Media handling
@@ -55,6 +55,11 @@ group :development, :test do
   gem "rubocop-rails-omakase", require: false
   gem "faker", require: false
   gem "brakeman", require: false
+  # Auto-loads .env / .env.{environment} / .env.local before Rails boots,
+  # so `bin/rails`, `rake`, `bin/rspec` etc. see the same vars docker compose
+  # already reads. Production should not use this — real envs come from the
+  # process manager (systemd / k8s / Render / etc).
+  gem "dotenv-rails"
 end
 
 group :test do

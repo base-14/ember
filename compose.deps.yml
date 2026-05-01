@@ -1,0 +1,105 @@
+# Dependencies-only stack — run Rails locally on the host while these run in Docker.
+# Usage:
+#   docker compose -f compose.deps.yml up -d
+#   docker compose -f compose.deps.yml down
+#
+# Then point Rails at:
+#   DATABASE_URL=postgres://campfire:campfire@localhost:5432/campfire_development
+#   REDIS_URL=redis://localhost:6379/0
+#   KEYCLOAK_ISSUER=http://localhost:8081/realms/base14
+#
+# All hostnames are localhost — the host's Rails reaches the same ports the
+# browser does, so no /etc/hosts edit and no split URLs are needed.
+
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: ${DATABASE_NAME:-campfire_development}
+      POSTGRES_USER: ${DATABASE_USER:-campfire}
+      POSTGRES_PASSWORD: ${DATABASE_PASSWORD:-campfire}
+    ports:
+      - "${POSTGRES_HOST_PORT:-5432}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./keycloak/init-db.sql:/docker-entrypoint-initdb.d/10-keycloak-db.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DATABASE_USER:-campfire} -d ${DATABASE_NAME:-campfire_development}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  valkey:
+    image: valkey/valkey:8-alpine
+    command: ["valkey-server", "--appendonly", "yes"]
+    ports:
+      - "${VALKEY_HOST_PORT:-6379}:6379"
+    volumes:
+      - valkeydata:/data
+    healthcheck:
+      test: ["CMD", "valkey-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # Idempotently ensures the `keycloak` database exists. Postgres' own init
+  # scripts only run on a virgin volume, so this covers volume reuse.
+  db-bootstrap:
+    image: postgres:16
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      PGPASSWORD: ${DATABASE_PASSWORD:-campfire}
+    entrypoint: ["sh", "-c"]
+    command:
+      - >-
+        psql -h postgres -U ${DATABASE_USER:-campfire} -d postgres -tAc
+        "SELECT 1 FROM pg_database WHERE datname='keycloak'" | grep -q 1 ||
+        psql -h postgres -U ${DATABASE_USER:-campfire} -d postgres -c "CREATE DATABASE keycloak"
+    restart: "no"
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.1
+    command:
+      - "start-dev"
+      - "--import-realm"
+      - "--http-port=8081"
+    environment:
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://postgres:5432/keycloak
+      KC_DB_USERNAME: ${DATABASE_USER:-campfire}
+      KC_DB_PASSWORD: ${DATABASE_PASSWORD:-campfire}
+      KC_HOSTNAME: ${KEYCLOAK_HOSTNAME:-localhost}
+      KC_HOSTNAME_PORT: ${KEYCLOAK_HOST_PORT:-8081}
+      KC_HOSTNAME_STRICT: "false"
+      KC_HOSTNAME_STRICT_HTTPS: "false"
+      KC_HTTP_ENABLED: "true"
+      KC_PROXY_HEADERS: xforwarded
+      KC_HEALTH_ENABLED: "true"
+      KC_BOOTSTRAP_ADMIN_USERNAME: ${KEYCLOAK_ADMIN_USER:-admin}
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:-admin}
+    volumes:
+      - ./keycloak/realm.json:/opt/keycloak/data/import/realm.json:ro
+    ports:
+      - "${KEYCLOAK_HOST_PORT:-8081}:8081"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      db-bootstrap:
+        condition: service_completed_successfully
+    healthcheck:
+      test:
+        - "CMD-SHELL"
+        - >-
+          exec 3<>/dev/tcp/localhost/8081 &&
+          printf 'GET /realms/base14/.well-known/openid-configuration HTTP/1.0\r\nHost: localhost\r\n\r\n' >&3 &&
+          head -n1 <&3 | grep -q ' 200 '
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 60s
+
+volumes:
+  pgdata:
+  valkeydata:
