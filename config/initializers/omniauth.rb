@@ -50,6 +50,9 @@ end
 jwks_url      = "#{internal_base}#{realm_path}/protocol/openid-connect/certs"
 keycloak_jwks = fetch_keycloak_jwks(jwks_url)
 
+# CSRF protection comes from `omniauth-rails_csrf_protection` — its railtie
+# sets OmniAuth.config.request_validation_phase to a Rails-aware token
+# verifier. No middleware insertion, so it's anchor-free.
 Rails.application.config.middleware.use OmniAuth::Builder do
   provider :openid_connect, {
     name:                   :keycloak,

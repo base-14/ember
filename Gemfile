@@ -48,7 +48,7 @@ gem "thruster"
 # SSO via Keycloak / OIDC
 gem "omniauth", "~> 2.1"
 gem "omniauth_openid_connect", "~> 0.8"
-gem "omniauth-rails_csrf_protection", "~> 2.0"
+gem "omniauth-rails_csrf_protection", "~> 1.0"
 
 group :development, :test do
   gem "debug"
