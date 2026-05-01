@@ -34,8 +34,10 @@
 # Ignore master key for decrypting credentials and more.
 /config/master.key
 
-# Ignore production envs
+# dotenv: ignore every .env* except the checked-in sample
 /.env
+/.env.*
+!/.env.sample
 
 # Ignore dartsass builds
 app/assets/builds/*

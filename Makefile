@@ -1,4 +1,4 @@
-.PHONY: build up down recreate logs setup-host
+.PHONY: build up down recreate logs setup-host deps-up deps-down deps-logs
 
 build:
 	docker compose build campfire
@@ -14,6 +14,16 @@ recreate: build
 
 logs:
 	docker compose logs -f --tail=200
+
+# Dependencies-only stack (postgres + valkey + keycloak) — for running Rails on the host.
+deps-up:
+	docker compose -f compose.deps.yml up -d
+
+deps-down:
+	docker compose -f compose.deps.yml down
+
+deps-logs:
+	docker compose -f compose.deps.yml logs -f --tail=200
 
 # One-time: makes the browser resolve `keycloak.local` to localhost so the OIDC
 # issuer URL works the same on the host and inside the compose network.
