@@ -127,8 +127,6 @@ class CreateInitialSchema < ActiveRecord::Migration[7.2]
     add_foreign_key "push_subscriptions", "users"
     add_foreign_key "searches", "users"
 
-    execute <<-SQL
-      create virtual table message_search_index using fts5(body, tokenize=porter);
-    SQL
+    # Postgres tsvector-based search index lives in a separate migration.
   end
 end

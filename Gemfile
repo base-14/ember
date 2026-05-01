@@ -8,7 +8,7 @@ gem "ostruct"
 gem "benchmark"
 
 # Drivers
-gem "sqlite3"
+gem "pg", "~> 1.5"
 gem "redis", "~> 5.4"
 
 # Deployment
@@ -44,6 +44,11 @@ gem "net-http-persistent"
 gem "kredis"
 gem "platform_agent"
 gem "thruster"
+
+# SSO via Keycloak / OIDC
+gem "omniauth", "~> 2.1"
+gem "omniauth_openid_connect", "~> 0.8"
+gem "omniauth-rails_csrf_protection", "~> 2.0"
 
 group :development, :test do
   gem "debug"

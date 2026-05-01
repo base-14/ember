@@ -1,34 +1,29 @@
-# SQLite. Versions 3.8.0 and up are supported.
-#   gem install sqlite3
-#
-#   Ensure the SQLite 3 gem is defined in your Gemfile
-#   gem "sqlite3"
-#
 default: &default
-  adapter: sqlite3
+  adapter: postgresql
+  encoding: unicode
   pool: <%= ENV.fetch("RAILS_MAX_THREADS") { 10 } %>
-  timeout: 5000
-  default_transaction_mode: immediate
+  host: <%= ENV.fetch("DATABASE_HOST", "localhost") %>
+  port: <%= ENV.fetch("DATABASE_PORT", 5432) %>
+  username: <%= ENV.fetch("DATABASE_USER", "campfire") %>
+  password: <%= ENV.fetch("DATABASE_PASSWORD", nil) %>
 
 development:
   primary:
     <<: *default
-    database: storage/db/development.sqlite3
+    database: campfire_development
 
-# Warning: The database defined as "test" will be erased and
-# re-generated from your development database when you run "rake".
-# Do not set this db to the same as development or production.
 test:
   primary:
     <<: *default
-    database: storage/db/test.sqlite3
+    database: campfire_test
 
 performance:
   primary:
     <<: *default
-    database: storage/db/performance.sqlite3
+    database: campfire_performance
 
 production:
   primary:
     <<: *default
-    database: storage/db/production.sqlite3
+    database: <%= ENV.fetch("DATABASE_NAME", "campfire_production") %>
+    url: <%= ENV["DATABASE_URL"] %>
