@@ -79,6 +79,9 @@ Rails.application.configure do
   # Raise error when a before_action's only/except options reference missing actions.
   config.action_controller.raise_on_missing_callback_actions = true
 
-  # Visit /rails/locks to see the locks
-  config.middleware.insert_before Rack::Sendfile, ActionDispatch::DebugLocks
+  # Visit /rails/locks to see the locks.
+  # Rails 8 main removed Rack::Sendfile from the default middleware stack, so
+  # the original `insert_before Rack::Sendfile, ...` fails to boot. Append
+  # DebugLocks instead — same dev-time deadlock visibility, no anchor needed.
+  config.middleware.use ActionDispatch::DebugLocks
 end
