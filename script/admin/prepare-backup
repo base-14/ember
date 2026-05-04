@@ -1,27 +1,19 @@
-#!/usr/bin/env ruby
-require File.expand_path("../../config/environment", File.dirname(__FILE__))
+#!/usr/bin/env bash
+set -euo pipefail
 
-class Backup
-  class << self
-    def create
-      dest = SQLite3::Database.new(backup_filename)
-      backup = SQLite3::Backup.new(dest, "main", Room.connection.raw_connection, "main")
+: "${DATABASE_URL:?DATABASE_URL is required}"
 
-      backup.step(-1)
-      backup.finish
-      dest.close
-    end
+BACKUP_DIR="${BACKUP_DIR:-/rails/storage/backups}"
+TIMESTAMP="$(date -u +%Y%m%dT%H%M%SZ)"
+OUTPUT="${BACKUP_DIR}/campfire-${TIMESTAMP}.dump"
 
-    private
-      def backup_filename
-        Rails.root.join("storage", "backups").tap(&:mkpath).join(primary_database_filename)
-      end
+mkdir -p "$BACKUP_DIR"
 
-      def primary_database_filename
-        path = Rails.application.config.database_configuration[Rails.env]["primary"]["database"]
-        File.basename(path)
-      end
-  end
-end
+pg_dump \
+  --no-owner \
+  --no-acl \
+  --format=custom \
+  --file="$OUTPUT" \
+  "$DATABASE_URL"
 
-Backup.create
+echo "Backup written to $OUTPUT"

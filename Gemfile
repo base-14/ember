@@ -8,7 +8,7 @@ gem "ostruct"
 gem "benchmark"
 
 # Drivers
-gem "sqlite3"
+gem "pg", "~> 1.5"
 gem "redis", "~> 5.4"
 
 # Deployment
@@ -19,11 +19,13 @@ gem "resque", "~> 2.7.0"
 gem "resque-pool", "~> 0.7.1"
 
 # Assets
-gem "propshaft", github: "rails/propshaft"
-gem "importmap-rails", github: "rails/importmap-rails"
+# Pin to `main` — these repos renamed their default branch from `master`,
+# and bundler's `github:` shorthand defaults to `master` (boot fails otherwise).
+gem "propshaft", github: "rails/propshaft", branch: "main"
+gem "importmap-rails", github: "rails/importmap-rails", branch: "main"
 
 # Hotwire
-gem "turbo-rails", github: "hotwired/turbo-rails"
+gem "turbo-rails", github: "hotwired/turbo-rails", branch: "main"
 gem "stimulus-rails"
 
 # Media handling
