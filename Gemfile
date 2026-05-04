@@ -47,6 +47,9 @@ gem "kredis"
 gem "platform_agent"
 gem "thruster"
 
+# base14 customizations live in a Rails engine inside this repo.
+gem "base14", path: "engines/base14"
+
 group :development, :test do
   gem "debug"
   gem "rubocop-rails-omakase", require: false
