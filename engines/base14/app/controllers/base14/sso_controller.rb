@@ -35,7 +35,7 @@ module Base14
       return redirect_to(main_app.new_session_url, alert: "Account inactive.") if user.respond_to?(:active?) && !user.active?
 
       start_new_session_for(user)
-      redirect_to main_app.post_authenticating_url
+      redirect_to post_authenticating_url
     end
 
     def failure

@@ -1,5 +1,13 @@
 require "rails/engine"
 
+# The gem's Railtie sets OmniAuth.config.request_validation_phase to a
+# Rails-aware token verifier (matches what `form_authenticity_token`
+# produces). Bundler doesn't auto-require transitive deps of a path-gem,
+# so the Railtie never registers unless we explicitly load it here.
+# Without this, OmniAuth falls back to its default Rack::Protection-based
+# verifier, which rejects valid Rails CSRF tokens.
+require "omniauth/rails_csrf_protection"
+
 module Base14
   class Engine < ::Rails::Engine
     isolate_namespace Base14
