@@ -52,6 +52,10 @@ group :development, :test do
   gem "rubocop-rails-omakase", require: false
   gem "faker", require: false
   gem "brakeman", require: false
+  # Auto-loads .env / .env.{environment} / .env.local before Rails boots,
+  # so bin/rails, rake, etc. see the same vars docker compose reads.
+  # Production uses env vars from the process manager, not this gem.
+  gem "dotenv-rails"
 end
 
 group :test do

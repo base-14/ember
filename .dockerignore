@@ -7,9 +7,14 @@
 # Ignore bundler config.
 /.bundle
 
+# base14 fork: orchestration files — not needed inside the Rails image.
+/compose.yml
+/keycloak/
+/Makefile
+
 # Ignore all environment files.
 /.env*
-!/.env.example
+!/.env.sample
 
 # Ignore all logfiles and tempfiles.
 /log/*
