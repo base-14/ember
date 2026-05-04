@@ -95,4 +95,7 @@ Rails.application.routes.draw do
   get "service-worker" => "pwa#service_worker"
 
   get "up" => "rails/health#show", as: :rails_health_check
+
+  # base14 engine — adds /sso, /auth/keycloak/callback, /auth/failure
+  mount Base14::Engine => "/"
 end
