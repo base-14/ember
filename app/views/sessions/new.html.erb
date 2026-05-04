@@ -5,6 +5,22 @@
   <div class="panel <%= "shake" if flash[:alert] %>">
     <%= account_logo_tag style: "center margin-block-end txt-xx-large" %>
 
+    <% if ENV["KEYCLOAK_ENABLED"].to_s.match?(/\A(1|true|yes|on)\z/i) %>
+      <%= form_with url: "/auth/keycloak", method: :post, data: { turbo: false }, class: "flex flex-column gap" do |form| %>
+        <fieldset class="flex flex-column gap center-block upad">
+          <legend class="txt-large txt-align-center"><strong><%= Current.account.name %></strong></legend>
+          <%= form.button class: "btn btn--reversed center txt-large", type: "submit" do %>
+            Login
+          <% end %>
+        </fieldset>
+      <% end %>
+
+      <% unless ENV["SSO_ONLY"].to_s.match?(/\A(1|true|yes|on)\z/i) %>
+        <details class="margin-block-start">
+          <summary class="txt-small" style="cursor:pointer;opacity:0.7">Use password instead</summary>
+    <% end %>
+    <% end %>
+
     <%= form_with url: session_url, class: "flex flex-column gap" do |form| %>
       <fieldset class="flex flex-column gap center-block upad">
         <legend class="txt-large txt-align-center"><strong><%= Current.account.name %></strong></legend>
@@ -31,7 +47,9 @@
         <% end %>
       </fieldset>
     <% end %>
-  </div>
 
-  <%= render "accounts/help_contact" %>
+    <% if ENV["KEYCLOAK_ENABLED"].to_s.match?(/\A(1|true|yes|on)\z/i) && !ENV["SSO_ONLY"].to_s.match?(/\A(1|true|yes|on)\z/i) %>
+        </details>
+    <% end %>
+  </div>
 </section>
